@@ -37,6 +37,13 @@ packages:
   - apps/*
   - packages/*
 
+# eslint-plugin-jsdoc 65.6.2 through at least 65.9.1 crash jsdoc/require-jsdoc on
+# `export default { value }` ("Cannot read properties of null (reading 'type')"), which
+# pnpm test:gates probes. 65.6.1 is the last release without the crash. Remove once a
+# fixed release is past the cooldown.
+overrides:
+  eslint-plugin-jsdoc: 65.6.1
+
 # Build scripts are blocked by default; explicit verdicts only. esbuild needs its
 # native binary (vite 5 via vitepress and vite 7 via vitest both depend on it).
 # @parcel/watcher: automd imports it only in --watch mode, its prebuilt binary arrives
