@@ -8,8 +8,7 @@ catalogMode: strict
 # Supply-chain hardening: 48h cooldown against compromised fresh releases.
 minimumReleaseAge: 2880
 # Install, add, update, remove, and dedupe drop a minimumReleaseAgeExclude entry
-# the new lockfile no longer resolves. @antfu/eslint-config requires the setting,
-# but pnpm reads it only from 11.22, so the pinned 11.9 ignores it for now.
+# the new lockfile no longer resolves. @antfu/eslint-config requires the setting.
 minimumReleaseAgeExcludePrune: true
 
 # No silently-downgraded publish trust.
