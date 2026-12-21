@@ -50,29 +50,29 @@ allowBuilds:
 # version lives here once; packages reference "catalog:".
 catalog:
   '@antfu/eslint-config': ^10.0.0
-  '@commitlint/cli': ^20.0.0
-  '@commitlint/config-conventional': ^20.0.0
-  '@secretlint/secretlint-rule-preset-recommend': ^13.0.0
-  '@tsconfig/node24': ^24.0.0
-  '@tsconfig/strictest': ^2.0.0
-  '@types/node': ^24.0.0
-  automd: ^0.4.0
-  changelogen: ^0.6.0
-  eslint: ^10.0.0
-  jiti: ^2.0.0
-  lint-staged: ^16.0.0
-  mermaid: ^11.0.0
-  secretlint: ^13.0.0
-  turbo: ^2.0.0
-  typescript: ^5.9.0
+  '@commitlint/cli': ^20.5.3
+  '@commitlint/config-conventional': ^20.5.3
+  '@secretlint/secretlint-rule-preset-recommend': ^13.1.0
+  '@tsconfig/node24': ^24.0.6
+  '@tsconfig/strictest': ^2.0.9
+  '@types/node': ^24.19.5
+  automd: ^0.4.3
+  changelogen: ^0.6.2
+  eslint: ^10.17.0
+  jiti: ^2.7.0
+  lint-staged: ^16.4.0
+  mermaid: ^11.17.2
+  secretlint: ^13.1.0
+  turbo: ^2.11.17
+  typescript: ^5.9.3
   # vitest 4 peers on vite >=6; without an explicit vite entry pnpm would
   # resolve the peer to vitepress's vite 5 and vitest fails at startup. Same
   # skew is why @vitest/coverage-v8 is intentionally absent: it loads its own
   # vitest whose transitive vite peer still dedupes to vitepress's vite 5 (no
   # ./module-runner export), crashing `vitest --coverage`. Re-add coverage-v8
   # + the coverage block in vitest.config.ts once vitepress moves off vite 5.
-  vite: ^7.0.0
-  vitepress: ^1.6.0
-  vitepress-plugin-llms: ^1.0.0
-  vitepress-plugin-mermaid: ^2.0.0
-  vitest: ^4.0.0
+  vite: ^7.3.8
+  vitepress: ^1.6.4
+  vitepress-plugin-llms: ^1.15.0
+  vitepress-plugin-mermaid: ^2.0.17
+  vitest: ^4.1.12
