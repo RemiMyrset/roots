@@ -70,7 +70,7 @@ catalog:
   mermaid: ^11.17.2
   secretlint: ^14.0.0
   turbo: ^2.11.17
-  typescript: ^5.9.3
+  typescript: ^6.0.0
   # vitest peers on vite >=6; without an explicit vite entry pnpm would
   # resolve the peer to vitepress's vite 5 and vitest fails at startup. Same
   # skew is why @vitest/coverage-v8 is intentionally absent: it loads its own
