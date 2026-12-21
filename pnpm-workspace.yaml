@@ -71,7 +71,7 @@ catalog:
   secretlint: ^14.0.0
   turbo: ^2.11.17
   typescript: ^5.9.3
-  # vitest 4 peers on vite >=6; without an explicit vite entry pnpm would
+  # vitest peers on vite >=6; without an explicit vite entry pnpm would
   # resolve the peer to vitepress's vite 5 and vitest fails at startup. Same
   # skew is why @vitest/coverage-v8 is intentionally absent: it loads its own
   # vitest whose transitive vite peer still dedupes to vitepress's vite 5 (no
@@ -81,4 +81,4 @@ catalog:
   vitepress: ^1.6.4
   vitepress-plugin-llms: ^1.15.0
   vitepress-plugin-mermaid: ^2.0.17
-  vitest: ^4.1.12
+  vitest: ^5.0.0
