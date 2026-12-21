@@ -33,7 +33,7 @@ app or service). Placement alone registers it; the workspace globs cover both.
    }
    ```
 
-   Keep `vite`: vitest 4 peers on vite >= 6 and fails at startup without an
+   Keep `vite`: vitest peers on vite >= 6 and fails at startup without an
    explicit entry. `@vitest/coverage-v8` is omitted repo-wide because its
    transitive vite peer dedupes to vitepress's vite 5 and crashes
    `vitest --coverage`; re-add it once vitepress moves off vite 5 (see the

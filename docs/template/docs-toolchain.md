@@ -125,20 +125,28 @@ own commit. pnpm refuses any version published in the last 48 hours
 skill keeps only the ones a fix still needs, each named in the pull request.
 Why roots ships no update bot is in [conventions](./conventions.md).
 
-`pnpm audit` exits 1 even on a fresh lockfile, on four accepted advisories
-that no release inside the catalog ranges fixes. All four sit in the vite
-5.4.21 and esbuild 0.21.5 that vitepress 1.x requires (`vite ^5.4.14`), the
-fixes ship in vite 6.4.3 and esbuild 0.25.0, and each reaches only a running
-dev server, never a build or CI.
+`pnpm audit` exits 1 even on a fresh lockfile, on eleven accepted advisories
+that no release inside the catalog ranges fixes. Ten sit in the vite 5.4.21
+and esbuild 0.21.5 that vitepress 1.x requires (`vite ^5.4.14`), the fixes
+ship in vite 6.4.6 and esbuild 0.25.0, and each reaches only a running dev
+server, never a build or CI. The eleventh sits in the katex 0.16 that mermaid
+and `@eslint/markdown` require, and the fix ships in katex 0.18.2.
 
 | Advisory | Package | Why it is accepted |
 | --- | --- | --- |
+| [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) | vite | It needs a dev server exposed to the network with `--host`, and `pnpm docs:*:dev` binds to localhost. Never pass `--host` to a docs dev server. |
 | [GHSA-fx2h-pf6j-xcff](https://github.com/advisories/GHSA-fx2h-pf6j-xcff) | vite | It needs a dev server exposed to the network on Windows, and `pnpm docs:*:dev` binds to localhost. |
 | [GHSA-4w7w-66w2-5vf9](https://github.com/advisories/GHSA-4w7w-66w2-5vf9) | vite | It needs a dev server exposed to the network, and `pnpm docs:*:dev` binds to localhost. |
+| [GHSA-rq7h-c2jc-7f22](https://github.com/advisories/GHSA-rq7h-c2jc-7f22) | vite | It needs a dev server exposed to the network, and `pnpm docs:*:dev` binds to localhost. |
 | [GHSA-v6wh-96g9-6wx3](https://github.com/advisories/GHSA-v6wh-96g9-6wx3) | vite | It needs Windows with NTLM on and a hostile page open while a docs dev server runs. |
+| [GHSA-587h-7wmj-h5pm](https://github.com/advisories/GHSA-587h-7wmj-h5pm) | vite | It needs Windows and a hostile page open while a docs dev server runs. |
+| [GHSA-698v-4r3x-3vcv](https://github.com/advisories/GHSA-698v-4r3x-3vcv) | vite | It needs Windows, a docs dev server running, and an attacker who can already place a file and set an environment variable on the machine. |
+| [GHSA-r825-w8mm-5pxw](https://github.com/advisories/GHSA-r825-w8mm-5pxw) | vite | It needs a docs dev server running and an attacker who can already create a file whose name starts with `+` or `-` in the checkout. |
+| [GHSA-9jrq-w75r-8gcw](https://github.com/advisories/GHSA-9jrq-w75r-8gcw) | vite | It needs vite embedded in a custom middleware server, and vitepress runs its own dev server. |
 | [GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99) | esbuild | It is in esbuild's own serve mode, which vite never starts. |
+| [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7) | katex | It needs a page whose `Object.prototype` is already polluted and math an attacker wrote, and the docs sites render only the repository's own pages. |
 
-The table empties when vitepress moves off vite 5. Any other advisory left
+The vite and esbuild rows go when vitepress moves off vite 5. Any other advisory left
 after the skill's audit step either gets a fix or joins the table with its
 reason, in the same pull request.
 

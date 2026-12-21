@@ -1,6 +1,6 @@
 /**
  * `pnpm lint:secrets`: secretlint over every tracked file, a force-added gitignored one
- * included, and every untracked file .gitignore does not exclude. secretlint 13 applies the
+ * included, and every untracked file .gitignore does not exclude. secretlint applies the
  * .gitignore cascade to globs and literal paths alike and exits 0 when that leaves nothing to
  * scan, so its every-file glob alone passes a force-added `.env`. Two passes, and the scan
  * fails when either does:
