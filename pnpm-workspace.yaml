@@ -77,7 +77,7 @@ catalog:
   # vitest whose transitive vite peer still dedupes to vitepress's vite 5 (no
   # ./module-runner export), crashing `vitest --coverage`. Re-add coverage-v8
   # + the coverage block in vitest.config.ts once vitepress moves off vite 5.
-  vite: ^7.3.8
+  vite: ^8.0.0
   vitepress: ^1.6.4
   vitepress-plugin-llms: ^1.15.0
   vitepress-plugin-mermaid: ^2.0.17
