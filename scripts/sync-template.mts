@@ -1151,18 +1151,35 @@ const historyRevs = base !== undefined && base !== head && !recordedLost
 // or a whole path. Files outside the synced paths are never touched. A path whose
 // checkout fails is reported, not hidden. The template's trees are read first so an
 // unrelated repository (nothing to pull) is refused before anything is staged.
-const upstreamByPath = new Map(paths.map(path => [
-  path,
-  new Set(zList(tryGit([
-    'ls-tree',
-    '-r',
-    '-z',
-    '--name-only',
-    head,
-    '--',
+// git lists every synced path in one call, not one call a path: a process start is slow on
+// Windows. Each path is literal (badEntry), so it holds the file that is the path itself or
+// sits below it, and a path written with a trailing slash holds only what sits below it.
+function underEach(files: string[]): Map<string, string[]> {
+  return new Map(paths.map((path) => {
+    const dir = `${path.replace(/\/+$/, '')}/`
+    return [
+      path,
+      files.filter(f => f === path || f.startsWith(dir)),
+    ] as const
+  }))
+}
+function treeFiles(rev: string): Map<string, Set<string>> {
+  return new Map([
+    ...underEach(zList(tryGit([
+      'ls-tree',
+      '-r',
+      '-z',
+      '--name-only',
+      rev,
+      '--',
+      ...paths,
+    ]))),
+  ].map(([path, files]) => [
     path,
-  ]))),
-] as const))
+    new Set(files),
+  ] as const))
+}
+const upstreamByPath = treeFiles(head)
 if ([
   ...upstreamByPath.values(),
 ].every(files => files.size === 0)) {
@@ -1182,24 +1199,12 @@ if ([
 const exactBase = base !== undefined && baseline?.how !== 'root time' && !recordedLost
   ? base
   : undefined
-const atBase = new Map<string, Set<string>>()
+let atBase: Map<string, Set<string>> | undefined
 function inBaseTree(path: string, file: string): boolean {
   if (exactBase === undefined)
     return false
-  let files = atBase.get(path)
-  if (!files) {
-    files = new Set(zList(tryGit([
-      'ls-tree',
-      '-r',
-      '-z',
-      '--name-only',
-      exactBase,
-      '--',
-      path,
-    ])))
-    atBase.set(path, files)
-  }
-  return files.has(file)
+  atBase ??= treeFiles(exactBase)
+  return atBase.get(path)?.has(file) === true
 }
 
 const deleted: string[] = []
@@ -1208,19 +1213,35 @@ const skipped: string[] = []
 // Tracked files the template head lacks, with the synced path each is under and its blob id.
 const unplaced = new Map<string, { path: string, blob: string }>()
 let pulled = 0
-for (const [path, upstream] of upstreamByPath) {
-  if (upstream.size > 0) {
+// One checkout for every path the template ships, and one a path only when that fails, so the
+// report names the path that failed.
+const shipped = paths.filter(path => (upstreamByPath.get(path)?.size ?? 0) > 0)
+if (shipped.length > 0 && tryGit(['checkout', head, '--', ...shipped]) !== null) {
+  pulled = shipped.length
+}
+else {
+  for (const path of shipped) {
     const why = gitError(['checkout', head, '--', path])
     if (why === null)
       pulled++
     else
       skipped.push(`${path}  ${why}`)
   }
-  // `<mode> <blob> <stage>\t<file>`
-  for (const entry of zList(tryGit(['ls-files', '-s', '-z', '--', path]))) {
-    const file = entry.slice(entry.indexOf('\t') + 1)
-    if (!upstream.has(file) && !unplaced.has(file))
-      unplaced.set(file, { path, blob: entry.split(' ')[1] ?? '' })
+}
+// Read once every checkout is done: a later checkout adds under an earlier path only files
+// the template ships there, and those are never unplaced. `<mode> <blob> <stage>\t<file>`
+const blobs = new Map<string, string>()
+for (const entry of zList(tryGit(['ls-files', '-s', '-z', '--', ...paths]))) {
+  const file = entry.slice(entry.indexOf('\t') + 1)
+  if (!blobs.has(file))
+    blobs.set(file, entry.split(' ')[1] ?? '')
+}
+for (const [path, files] of underEach([
+  ...blobs.keys(),
+])) {
+  for (const file of files) {
+    if (upstreamByPath.get(path)?.has(file) !== true && !unplaced.has(file))
+      unplaced.set(file, { path, blob: blobs.get(file) ?? '' })
   }
 }
 const shippedVersions = versionsAt(historyRevs, [
